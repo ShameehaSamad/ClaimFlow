@@ -2,59 +2,44 @@
 
 ## 1. Objective
 
-To compare the results of the first and second loading of the same CSV file and verify that repeated loading does not create duplicate records or change existing results.
+Compare two attempts to load the same CSV file and verify that the second attempt does not create duplicate plan records or change the data stored by the first attempt.
 
 ## 2. Source File Details
 
-- **File Name:** SAS_PLANS_19NOV.csv
-- **Total Data Rows:** 24,606
-- **Header Rows:** 1
-- **File Format:** CSV
+- **File:** `SAS_PLANS_19NOV.csv`
+- **Data rows per attempt:** 24,606
+- **Header rows:** 1
+- **SHA-256:** `c9fcd91bc0f968fb720165012c91defc0a8a1e5c0fc77b602927c86c74528520`
+- **Test database:** isolated MySQL 8.4 Testcontainers instance
 
-## 3. Load Comparison
+## 3. Actual Load Comparison
 
-| Comparison Item | First Load | Second Load |
-|---|---|---|
-| Source File | SAS_PLANS_19NOV.csv | SAS_PLANS_19NOV.csv |
-| Input Data Rows | 24,606 | 24,606 |
-| File Processing | Initial processing | Repeat processing |
-| Batch Identification | To be recorded | To be recorded |
-| Database Records | To be recorded | To be recorded |
-| Duplicate Records | To be checked | To be checked |
+| Comparison item | First load | Second load |
+|---|---:|---:|
+| Batch ID | 1 | 2 |
+| Status | `COMPLETED` | `DUPLICATE_FILE` |
+| Input rows | 24,606 | 24,606 |
+| Loaded as-is | 0 | 0 |
+| Loaded with correction | 18,914 | 0 |
+| Left out / skipped | 5,692 | 24,606 |
+| Stored plan rows after attempt | 18,914 | 18,914 |
+| Duplicate plan-number groups | 0 | 0 |
+| Extra duplicate plan rows | 0 | 0 |
 
-## 4. Comparison Checks
+## 4. Database Consistency Check
 
-### 4.1 File Consistency
-Verify that the same source file is used for both load attempts.
+- Plan rows before first load: 0
+- Plan rows after first load: 18,914
+- Plan rows after second load: 18,914
+- Database snapshot SHA-256 after first load: `1af17217408abec2db827d9e2a1798063b88ac82b77dd0c014b24e04f9562cb0`
+- Database snapshot SHA-256 after second load: `1af17217408abec2db827d9e2a1798063b88ac82b77dd0c014b24e04f9562cb0`
 
-### 4.2 Batch Identification
-Compare the batch identifiers to confirm the expected repeat-load handling.
+The matching snapshot hashes indicate that the plan data remained unchanged between the two measured states. A second import-batch audit row is expected and is not a duplicate plan record.
 
-### 4.3 Database Record Count
-Compare database record counts before and after the second load.
+## 5. BRD Requirement
 
-### 4.4 Duplicate Prevention
-Verify that the second load does not introduce duplicate records.
+**R29 – Repeat Load Idempotency:** The repeated attempt was identified by the same file SHA-256 and recorded as `DUPLICATE_FILE`. The stored plan count and snapshot remained unchanged, with zero duplicate plan-number groups and zero extra duplicate rows.
 
-### 4.5 Report Consistency
-Compare the import reports and confirm that the results remain consistent.
+## 6. Conclusion
 
-## 5. Expected Results
-
-- The same source file should be recognised during repeat loading.
-- Existing records should not be duplicated.
-- Database record counts should remain consistent after repeat loading.
-- Import results should remain unchanged.
-- All source rows should be accounted for in the import report.
-
-## 6. BRD Requirement
-
-**R29 – Repeat Load Idempotency**
-
-Loading the same file again must not change the existing result or create additional duplicate records.
-
-## 7. Conclusion
-
-The comparison report provides a structured approach to checking repeat-load consistency, batch identification, database record counts, and duplicate prevention.
-
-Actual comparison values and supporting evidence must be added after execution and verification.
+The evidence supports that the first attempt stored 18,914 plans and the second attempt did not add or alter plan data in the isolated test database. Refer to `Week2_Evidence/` for the raw run outputs, SQL/database verification, and Maven test log.

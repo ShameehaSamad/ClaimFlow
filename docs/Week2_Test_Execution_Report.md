@@ -2,114 +2,63 @@
 
 ## 1. Test Overview
 
-**Task:** Repeat Load Verification
-
-**Project:** ClaimFlow Phase 1
-
-**Source File:** SAS_PLANS_19NOV.csv
-
-**Total Data Rows:** 24,606
-
-**Header Rows:** 1
-
-**Objective:** To verify CSV file processing, repeat-load consistency, row-count accounting, and duplicate prevention.
+- **Task:** Repeat Load Verification
+- **Project:** ClaimFlow Phase 1
+- **Source file:** `SAS_PLANS_19NOV.csv`
+- **Source data rows:** 24,606 (one header row excluded)
+- **Execution date:** 26 December 2026
+- **Objective:** Verify first-load row accounting, repeat-load handling, and duplicate prevention.
 
 ## 2. Test Environment
 
-- Application: ClaimFlow
-- Backend: Spring Boot
-- Database: MySQL
-- Test Type: CSV Loader Verification
-- Input Format: CSV
+- Application component: ClaimFlow `BackgroundLoader`
+- Test database: isolated MySQL 8.4 Testcontainers instance
+- Test framework: JUnit 5 / Maven
+- Test class: `ClaimFlow.claimflow_backend.LoaderEvidenceRunTest`
 
-## 3. Test Scenarios
+## 3. Executed Test Scenarios and Results
 
-### TC01 – First Load Verification
+| Test scenario | Actual result | Status |
+|---|---|---|
+| TC01 – First load | Batch 1 `COMPLETED`; 18,914 loaded with correction; 5,692 left out | PASS |
+| TC02 – Second load | Batch 2 `DUPLICATE_FILE`; all 24,606 input rows skipped; stored count remained 18,914 | PASS |
+| TC03 – Row count | 0 + 18,914 + 5,692 = 24,606 source data rows | PASS |
+| TC04 – Duplicate/data integrity | 0 duplicate plan-number groups; 0 extra duplicate rows; database snapshot unchanged after second attempt | PASS |
 
-**Purpose:** Verify that the source CSV file is processed through the background loader.
+## 4. Maven Test Execution
 
-**Test Procedure:**
-1. Select the source CSV file.
-2. Submit the file for processing.
-3. Check the loader execution.
-4. Review the import summary.
+The supplied execution log records:
 
-**Expected Result:**
-- The file should be processed successfully.
-- Valid records should be loaded.
-- Corrected and left-out records should be accounted for.
-- An import summary should be generated.
-
-### TC02 – Second Load Verification
-
-**Purpose:** Verify that loading the same source file again does not change the existing results.
-
-**Test Procedure:**
-1. Submit the same CSV file again.
-2. Review the second load result.
-3. Compare the first and second load results.
-
-**Expected Result:**
-- The same file should not create additional duplicate records.
-- Existing results should remain unchanged.
-- Repeat loading should be handled consistently.
-
-### TC03 – Row Count Verification
-
-**Purpose:** Verify that the import report accounts for every source data row.
-
-**Test Procedure:**
-1. Identify the source file data-row count.
-2. Review the import report.
-3. Compare the source row count with the report categories.
-
-**Expected Result:**
-- Loaded, Corrected, and Left out counts should be available.
-- The combined count should account for all 24,606 source data rows.
-- Reasons should be provided for corrected or left-out records wherever applicable.
-
-### TC04 – Duplicate Record Verification
-
-**Purpose:** Verify that repeated file loading does not create duplicate records.
-
-**Test Procedure:**
-1. Review the database records after the first load.
-2. Execute the same file again.
-3. Compare database record counts.
-4. Check for duplicate records.
-
-**Expected Result:**
-- No additional duplicate records should be created.
-- Existing database records should remain consistent.
-
-## 4. Expected Test Outcomes
-
-| Test Case | Expected Outcome |
-|---|---|
-| TC01 – First Load | Successful file processing |
-| TC02 – Second Load | No additional duplicate records |
-| TC03 – Row Count | All 24,606 data rows accounted for |
-| TC04 – Duplicate Check | No duplicate records created |
+- Test class: `ClaimFlow.claimflow_backend.LoaderEvidenceRunTest`
+- Tests run: 1
+- Failures: 0
+- Errors: 0
+- Skipped: 0
+- Build result: `BUILD SUCCESS`
+- Test elapsed time: 382.1 seconds
 
 ## 5. BRD Requirement Mapping
 
-| Requirement | Description | Verification |
+| Requirement | Verification evidence | Result |
 |---|---|---|
-| R27 | File loading through a background job | Background loader execution |
-| R28 | Every row accounted for as Loaded, Corrected, or Left out | Import report comparison |
-| R29 | Repeated loading must not change the result | First and second load comparison |
+| R27 – Background file loading | Integration test invokes the ClaimFlow `BackgroundLoader` against the source CSV | Executed |
+| R28 – Every row accounted for | First-load counts total 24,606; left-out reason breakdown is included in the comparison evidence | PASS |
+| R29 – Repeat load does not change result | Second batch is `DUPLICATE_FILE`; row count and database snapshot remain unchanged | PASS |
 
-## 6. Verification Evidence to Collect
+## 6. Evidence Included
 
-- Source CSV row-count evidence.
-- First load execution result.
-- Second load execution result.
-- Import report from both loads.
-- Database row-count comparison.
-- Duplicate record verification result.
+See `Week2_Evidence/`:
 
-## 7. Conclusion
+- `LoaderEvidenceRunTest.java` – test source
+- `load1_output.txt` – first run output
+- `load2_output.txt` – second run output
+- `comparison_report.txt` – row reasons and run comparison
+- `database_verification.txt` – SQL queries, counts, and snapshot values
+- `execution_test_log.txt` – Maven test result
+- `README.md` – evidence index and summary
 
-This test execution report defines the verification approach for the ClaimFlow CSV loader. The test scenarios cover background processing, row-level accounting, repeat-load consistency, and duplicate prevention.
+## 7. Conclusion and Scope
 
-Final execution evidence and actual results should be attached after the corresponding verification activities are performed.
+The supplied test evidence shows a successful first load and duplicate-file handling on the second attempt. The isolated MySQL test database contained 18,914 plan rows after both attempts; no duplicate plan-number groups or extra duplicate rows were found, and the measured database snapshot was unchanged after the second attempt.
+
+These results are from the isolated Testcontainers test database. They do not claim that a production database was tested.

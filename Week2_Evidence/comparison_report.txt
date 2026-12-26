@@ -1,0 +1,30 @@
+Week 2 CSV load comparison
+
+File: SAS_PLANS_19NOV.csv
+SHA-256: c9fcd91bc0f968fb720165012c91defc0a8a1e5c0fc77b602927c86c74528520
+Environment: isolated MySQL 8.4, same loader and same report directory for both runs.
+
+Run 1 batch: {id=1, file_name=SAS_PLANS_19NOV.csv, file_sha256=c9fcd91bc0f968fb720165012c91defc0a8a1e5c0fc77b602927c86c74528520, status=COMPLETED, total_rows=24606, loaded_as_is_count=0, loaded_with_correction_count=18914, skipped_count=5692}
+Run 2 batch: {id=2, file_name=SAS_PLANS_19NOV.csv, file_sha256=c9fcd91bc0f968fb720165012c91defc0a8a1e5c0fc77b602927c86c74528520, status=DUPLICATE_FILE, total_rows=24606, loaded_as_is_count=0, loaded_with_correction_count=0, skipped_count=24606}
+Row count before run 1: 0
+Row count after run 1: 18914
+Row count after run 2: 18914
+Same row count after both runs: true
+All existing plan columns unchanged after run 2 (snapshot SHA-256): true
+Duplicate plan-number groups after run 1: 0
+Duplicate plan-number groups after run 2: 0
+Extra duplicate rows after run 2: 0
+
+A second batch audit row is expected. It does not represent a duplicate plan.
+
+Run 1 left-out reasons (from the loader row report)
+3231  Invalid invoice value
+1507  Repeated PLAN_NO in source CSV; all rows with this PLAN_NO were left out
+496  INVOICE_VAL is required
+213  PINCODE is required
+198  Invalid pincode
+45  Invalid pincode; Invalid invoice value
+2  PINCODE is required; INVOICE_VAL is required
+
+Run 2 left out all 24,606 input rows because the identical file hash was already recorded.
+The existing project database and loader source were not changed by this verification.

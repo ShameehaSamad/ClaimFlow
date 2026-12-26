@@ -1,0 +1,26 @@
+Database: isolated MySQL 8.4 Testcontainers instance
+Scope: organisation code SAS, company_id = 11111111-1111-1111-1111-111111111111
+All counts below are measured from the database.
+
+SQL: SELECT COUNT(*) FROM plan WHERE company_id = ?
+Bind: company_id
+SQL: SELECT COUNT(*) AS duplicate_groups, COALESCE(SUM(n - 1), 0) AS extra_rows
+FROM (SELECT plan_no, COUNT(*) AS n FROM plan WHERE company_id = ?
+      GROUP BY plan_no HAVING COUNT(*) > 1) d
+
+Bind: company_id
+SQL: SELECT id, file_name, file_sha256, status, total_rows, loaded_as_is_count,
+       loaded_with_correction_count, skipped_count
+FROM plan_import_batch WHERE company_id = ? AND file_sha256 = ?
+ORDER BY id DESC LIMIT 1
+
+Bind: company_id, CSV SHA-256
+SQL: SELECT * FROM plan WHERE company_id = ? ORDER BY id
+Bind: company_id
+Snapshot: SHA-256 over every column of every matching row in id order, with length-prefixed values.
+
+Before run 1: State[count=0, duplicateGroups=0, extraRows=0, digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855]
+After run 1: State[count=18914, duplicateGroups=0, extraRows=0, digest=1af17217408abec2db827d9e2a1798063b88ac82b77dd0c014b24e04f9562cb0]
+After run 2: State[count=18914, duplicateGroups=0, extraRows=0, digest=1af17217408abec2db827d9e2a1798063b88ac82b77dd0c014b24e04f9562cb0]
+Batch 1: {id=1, file_name=SAS_PLANS_19NOV.csv, file_sha256=c9fcd91bc0f968fb720165012c91defc0a8a1e5c0fc77b602927c86c74528520, status=COMPLETED, total_rows=24606, loaded_as_is_count=0, loaded_with_correction_count=18914, skipped_count=5692}
+Batch 2: {id=2, file_name=SAS_PLANS_19NOV.csv, file_sha256=c9fcd91bc0f968fb720165012c91defc0a8a1e5c0fc77b602927c86c74528520, status=DUPLICATE_FILE, total_rows=24606, loaded_as_is_count=0, loaded_with_correction_count=0, skipped_count=24606}

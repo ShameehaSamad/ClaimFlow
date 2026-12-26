@@ -1,0 +1,11 @@
+Run 1 started: 2026-12-26T12:41:38.786518800Z
+CSV: D:\CLAIM_FLOW_TEST P-I\claimflow_data\SAS_PLANS_19NOV.csv
+SHA-256: c9fcd91bc0f968fb720165012c91defc0a8a1e5c0fc77b602927c86c74528520
+CSV processing completed.
+Total records: 24606
+Loaded as-is: 0
+Loaded with correction: 18914
+Left out: 5692
+Database batch result: {id=1, file_name=SAS_PLANS_19NOV.csv, file_sha256=c9fcd91bc0f968fb720165012c91defc0a8a1e5c0fc77b602927c86c74528520, status=COMPLETED, total_rows=24606, loaded_as_is_count=0, loaded_with_correction_count=18914, skipped_count=5692}
+Database state: State[count=18914, duplicateGroups=0, extraRows=0, digest=1af17217408abec2db827d9e2a1798063b88ac82b77dd0c014b24e04f9562cb0]
+Run 1 finished: 2026-12-26T12:47:03.410772500Z

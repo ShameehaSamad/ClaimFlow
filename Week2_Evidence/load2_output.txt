@@ -1,0 +1,7 @@
+Run 2 started: 2026-12-26T12:47:03.417799400Z
+CSV: D:\CLAIM_FLOW_TEST P-I\claimflow_data\SAS_PLANS_19NOV.csv
+SHA-256: c9fcd91bc0f968fb720165012c91defc0a8a1e5c0fc77b602927c86c74528520
+This file was already imported.
+Database batch result: {id=2, file_name=SAS_PLANS_19NOV.csv, file_sha256=c9fcd91bc0f968fb720165012c91defc0a8a1e5c0fc77b602927c86c74528520, status=DUPLICATE_FILE, total_rows=24606, loaded_as_is_count=0, loaded_with_correction_count=0, skipped_count=24606}
+Database state: State[count=18914, duplicateGroups=0, extraRows=0, digest=1af17217408abec2db827d9e2a1798063b88ac82b77dd0c014b24e04f9562cb0]
+Run 2 finished: 2026-12-26T12:47:04.131286400Z
